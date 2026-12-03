@@ -20,6 +20,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
       - name: Find and Extract Project ZIP
         id: extract
         shell: bash
@@ -42,7 +47,6 @@ jobs:
           fi
 
           PROJECT_DIR=$(dirname "$GRADLE_FILE")
-
           echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Fix Gradle Wrapper
@@ -50,11 +54,6 @@ jobs:
         run: |
           sed -i 's/^DEFAULT_JVM_OPTS=.*/DEFAULT_JVM_OPTS="-Xmx64m -Xms64m"/' gradlew
           chmod +x gradlew
-
-      - name: Setup Android SDK
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
